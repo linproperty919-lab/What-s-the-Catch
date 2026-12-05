@@ -45,14 +45,14 @@ $('run').addEventListener('click', async () => {
     if (session) {
       const t0 = performance.now();
       const ai = await readTerms(session, focusText).catch((e: Error) => {
-        aiCell = `error: ${e.message}`;
+        aiCell = `<span class="fail">ERROR</span> ${escape(`${e.name}: ${e.message}`)} <span class="muted">(after 1 retry)</span>`;
         return null;
       });
       const ms = Math.round(performance.now() - t0);
       if (ai) {
         const ok = scoreAi(ai, fx.expected);
         if (ok) aiRight++;
-        aiCell = `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span> <span class="muted">${ms} ms</span><pre>${escape(JSON.stringify({ trial_days: ai.trial_days, renews: ai.renews, cancel_method: ai.cancel_method, renewal_price: ai.renewal_price }, null, 1))}</pre>`;
+        aiCell = `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span> <span class="muted">${ms} ms</span><pre>${escape(JSON.stringify({ trial_days: ai.trial_days, intro_price: ai.intro_price, renews: ai.renews, cancel_method: ai.cancel_method, renewal_price: ai.renewal_price }, null, 1))}</pre>`;
         aiFindings = findingsFromAi(ai, fullText).map((f) => `• ${escape(f.title)} <span class="muted">“${escape(f.quote)}”</span>`).join('<br>');
       }
     }
