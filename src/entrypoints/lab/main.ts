@@ -1,6 +1,8 @@
 import { aiAvailability, createSession, readTerms } from '@/lib/ai';
 import { extractPageText } from '@/lib/extract';
-import { runRules, termsFromFindings } from '@/lib/rules';
+import { runDomRules, runRules, termsFromFindings } from '@/lib/rules';
+import { mergeFindings } from '@/lib/merge';
+import type { Finding } from '@/lib/types';
 import { findingsFromAi } from '@/lib/verify';
 import { scoreAi, scoreRules, type Fixture } from '@/lib/score';
 
@@ -36,32 +38,37 @@ $('run').addEventListener('click', async () => {
     const doc = new DOMParser().parseFromString(html, 'text/html');
     const { fullText, focusText } = extractPageText(doc);
 
-    const rules = termsFromFindings(runRules(focusText));
+    const textRules = runRules(focusText);
+    const ruleFindings = [...textRules, ...runDomRules(doc)];
+    let aiList: Finding[] = [];
+    const rules = termsFromFindings(textRules);
     const rulesOk = scoreRules(rules, fx.expected);
     if (rulesOk) rulesRight++;
 
     let aiCell = 'skipped (AI not available)';
-    let aiFindings = '';
     if (session) {
       const t0 = performance.now();
       const ai = await readTerms(session, focusText).catch((e: Error) => {
-        aiCell = `error: ${e.message}`;
+        aiCell = `<span class="fail">ERROR</span> ${escape(`${e.name}: ${e.message}`)} <span class="muted">(after 1 retry)</span>`;
         return null;
       });
       const ms = Math.round(performance.now() - t0);
       if (ai) {
         const ok = scoreAi(ai, fx.expected);
         if (ok) aiRight++;
-        aiCell = `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span> <span class="muted">${ms} ms</span><pre>${escape(JSON.stringify({ trial_days: ai.trial_days, renews: ai.renews, cancel_method: ai.cancel_method, renewal_price: ai.renewal_price }, null, 1))}</pre>`;
-        aiFindings = findingsFromAi(ai, fullText).map((f) => `• ${escape(f.title)} <span class="muted">“${escape(f.quote)}”</span>`).join('<br>');
+        aiCell = `<span class="${ok ? 'pass' : 'fail'}">${ok ? 'PASS' : 'FAIL'}</span> <span class="muted">${ms} ms</span><pre>${escape(JSON.stringify({ trial_days: ai.trial_days, intro_price: ai.intro_price, renews: ai.renews, cancel_method: ai.cancel_method, renewal_price: ai.renewal_price }, null, 1))}</pre>`;
+        aiList = findingsFromAi(ai, fullText);
       }
     }
 
+    const card = mergeFindings(ruleFindings, aiList)
+      .map((f) => `• <b>${escape(f.title)}</b> <span class="muted">[${f.source}, ${f.severity}] “${escape(f.quote)}”</span>`)
+      .join('<br>');
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${escape(fx.file)}<div class="muted">${escape(fx.note ?? '')}</div></td>
       <td><pre>${escape(JSON.stringify(fx.expected, null, 1))}</pre></td>
       <td><span class="${rulesOk ? 'pass' : 'fail'}">${rulesOk ? 'PASS' : 'FAIL'}</span><pre>${escape(JSON.stringify(rules))}</pre></td>
-      <td>${aiCell}</td><td>${aiFindings}</td>`;
+      <td>${aiCell}</td><td>${card}</td>`;
     rows.append(tr);
   }
   session?.destroy();
