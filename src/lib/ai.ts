@@ -11,6 +11,7 @@ export type AiAvailability = 'unavailable' | 'downloadable' | 'downloading' | 'a
 // Minimal typing for the parts of the Prompt API we use.
 interface LMSession {
   prompt(input: string, options?: { responseConstraint?: unknown; signal?: AbortSignal }): Promise<string>;
+  clone(options?: { signal?: AbortSignal }): Promise<LMSession>;
   destroy(): void;
 }
 interface LMStatic {
@@ -59,11 +60,26 @@ export async function createSession(onProgress?: (fraction: number) => void): Pr
   });
 }
 
-/** Ask the model for structured terms. Returns null if the reply is not valid JSON of our shape. */
-export async function readTerms(session: LMSession, pageText: string, signal?: AbortSignal): Promise<AiTerms | null> {
-  const raw = await session.prompt(`Page text:\n"""\n${pageText}\n"""`, {
-    responseConstraint: TERMS_SCHEMA,
-    signal,
-  });
-  return parseAiTerms(raw);
+/**
+ * Ask the model for structured terms. Each page gets a fresh clone of the base session, so
+ * earlier pages never leak into the context window. One retry on a model error, because
+ * Gemini Nano occasionally fails a constrained generation with a generic error.
+ * Returns null if the reply is not valid JSON of our shape.
+ */
+export async function readTerms(base: LMSession, pageText: string, signal?: AbortSignal): Promise<AiTerms | null> {
+  const input = `Page text:\n"""\n${pageText}\n"""`;
+  let lastError: unknown;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const session = await base.clone({ signal });
+    try {
+      const raw = await session.prompt(input, { responseConstraint: TERMS_SCHEMA, signal });
+      return parseAiTerms(raw);
+    } catch (e) {
+      if ((e as Error)?.name === 'AbortError') throw e;
+      lastError = e;
+    } finally {
+      session.destroy();
+    }
+  }
+  throw lastError;
 }
