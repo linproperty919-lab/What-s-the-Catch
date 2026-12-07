@@ -36,6 +36,22 @@ describe('findingsFromAi', () => {
   });
 });
 
+describe('quote support', () => {
+  it('drops a renewal whose quote does not mention renewing or billing', () => {
+    const p = 'Membership terms. Renews monthly.';
+    const ai = { ...base, trial_days: 0, cancel_method: 'unknown' as const, fees: [], renewal_quote: 'Membership terms.' };
+    expect(findingsFromAi(ai, p)).toEqual([]);
+  });
+  it('drops a red flag hung on an unrelated sentence', () => {
+    const ai = { ...base, red_flags: [{ title: 'Early termination fees', quote: 'To cancel, call 1-800-555-0100 during business hours.' }] };
+    expect(findingsFromAi(ai, page).some((f) => f.id === 'red-flag')).toBe(false);
+  });
+  it('drops a fee whose quote lacks its amount', () => {
+    const ai = { ...base, fees: [{ name: 'Insurance', amount: '$9.98', quote: 'Your plan renews automatically each month.' }] };
+    expect(findingsFromAi(ai, page).some((f) => f.id === 'fee')).toBe(false);
+  });
+});
+
 describe('fees', () => {
   it('skips free and zero-dollar fees', () => {
     const ai = { ...base, fees: [{ name: 'Shipping', amount: 'Free', quote: 'Start your 7-day free trial.' }] };
