@@ -10,6 +10,9 @@ const PATTERNS = [
   /\bbilled\b.{0,40}?\bevery (?:\d+ )?(?:week|month|year)s?\b/i,
   /\b(?:weekly|monthly|annual|yearly) (?:subscription|membership|plan)\b/i,
   /\bcharged? (?:you )?(?:each|every) (?:month|year|week)\b/i,
+  // A recurring price that starts later: "then $12.99 per month", "After, Prime is just $14.99 per month"
+  /\b(?:then|after(?: that| the trial| your trial)?,?)\s[^.$\n]{0,30}?\$\s?\d+(?:\.\d{2})?\s*(?:\/|per |a )\s*(?:mo|month|week|year)\b/i,
+  /\$\s?\d+(?:\.\d{2})?\s*(?:\/|per )\s*(?:mo|month|week|year)\w*\s+after (?:the |your )?(?:free )?trial\b/i,
 ];
 
 /** Flags language saying the purchase renews and keeps charging. */

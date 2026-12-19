@@ -9,10 +9,14 @@ const FEE_NAMES =
 const NAME_THEN_AMOUNT = new RegExp(`\\b${FEE_NAMES} (fee|charge)s?\\b[^$€£]{0,25}?([$€£]\\s?\\d+(?:[.,]\\d{2})?)`, 'gi');
 const AMOUNT_THEN_NAME = new RegExp(`([$€£]\\s?\\d+(?:[.,]\\d{2})?)\\s+(?:\\w+\\s+)?${FEE_NAMES} (fee|charge)s?\\b`, 'gi');
 
+const OPTIONAL_DELIVERY = /\b(?:two-hour|same-day|next-day|express|expedited|rush|priority|one-hour)\b/i;
+
 /** Finds named extra fees with an amount. One finding per fee name, at most 4. */
 export function feesRule(text: string): Finding[] {
   const found = new Map<string, Finding>();
   const add = (name: string, kind: string, amount: string, index: number, match: string) => {
+    // A faster-delivery upgrade is a choice the shopper makes, not a hidden fee.
+    if (/delivery/i.test(name) && OPTIONAL_DELIVERY.test(text.slice(Math.max(0, index - 30), index + match.length))) return;
     const label = `${cap(name)} ${kind.toLowerCase()}`;
     if (found.has(label.toLowerCase()) || /^[$€£]\s?0+(?:[.,]0+)?$/.test(amount)) return;
     found.set(label.toLowerCase(), {

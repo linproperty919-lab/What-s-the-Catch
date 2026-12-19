@@ -17,6 +17,12 @@ describe('feesRule', () => {
     expect(feesRule('Early termination fee: $200.')[0]?.severity).toBe('alert');
   });
 
+  it('skips optional faster-delivery upgrades (Apple control page, 2026-12-19 run)', () => {
+    expect(feesRule('The two-hour delivery fee is $9.')).toEqual([]);
+    expect(feesRule('Express delivery fee: $15.')).toEqual([]);
+    expect(feesRule('Delivery fee $7.99 per box.')[0]?.title).toBe('Delivery fee: $7.99');
+  });
+
   it('ignores $0 fees and plain prices', () => {
     expect(feesRule('Delivery fee $0.00. Plan costs $20/month.')).toEqual([]);
   });

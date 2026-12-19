@@ -1,11 +1,12 @@
 import type { Finding, Terms } from '../types';
 import { feesRule } from './fees';
+import { introPriceRule } from './intro-price';
 import { precheckedRule } from './prechecked';
 import { renewalRule } from './renewal';
 import { trialDays, trialRule } from './trial';
 
 /** Every text rule. Add new rules here; each lives in its own file with a test. */
-const RULES: ((text: string) => Finding[])[] = [trialRule, renewalRule, feesRule];
+const RULES: ((text: string) => Finding[])[] = [trialRule, introPriceRule, renewalRule, feesRule];
 
 /** Rules that need the page structure, not just its text. */
 const DOM_RULES: ((doc: Document) => Finding[])[] = [precheckedRule];

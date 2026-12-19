@@ -1,6 +1,6 @@
 /** Words in a URL path that suggest a checkout or signup. Shared with the toolbar-icon hint. */
 export const URL_WORD_SOURCE =
-  'checkout|check-out|subscribe|subscription|signup|sign-up|register|trial|billing|payment|cart|order|plans?|pricing|upgrade';
+  'checkout|check-out|subscribe|subscription|signup|sign-up|register|trial|billing|payment|cart|order|plans?|pricing|upgrade|membership|premium';
 
 const URL_WORDS = new RegExp(`(${URL_WORD_SOURCE})`, 'i');
 
@@ -8,7 +8,7 @@ const URL_WORDS = new RegExp(`(${URL_WORD_SOURCE})`, 'i');
 export const CARD_FIELD_SELECTOR = 'input[autocomplete^="cc-"]';
 
 const BUTTON_WORDS =
-  /(start (my |your )?(free )?trial|(proceed to )?check ?out|try (it )?free|subscribe|place (your )?order|complete (purchase|order)|pay now|buy now|join now|continue to payment|start membership)/i;
+  /(start (my |your )?(free )?(\d+[- ]day )?(free )?trial|try \d+ (days?|weeks?|months?) (for )?(free|\$0)|(proceed to )?check ?out|try (it )?free|subscribe|place (your )?order|complete (purchase|order)|pay now|buy now|join now|continue to payment|start membership)/i;
 
 /**
  * Cheap pre-filter: does this page look like a checkout or signup?
