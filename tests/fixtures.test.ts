@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { extractPageText } from '@/lib/extract';
-import { runRules, termsFromFindings } from '@/lib/rules';
+import { runDomRules, runRules, termsFromFindings } from '@/lib/rules';
 import { looksLikeCheckout } from '@/lib/detect';
 import type { Fixture } from '@/lib/score';
 
@@ -24,3 +24,25 @@ describe.each(fixtures)('fixture $file', (fx) => {
     });
   });
 });
+
+describe('fees and pre-ticked boxes on fixtures', () => {
+  const load = (file: string) => new DOMParser().parseFromString(readFileSync(join(dir, file), 'utf8'), 'text/html');
+
+  it('finds the stacked ticket fees and the pre-ticked insurance', () => {
+    const doc = load('tixly-tickets.html');
+    const fees = runRules(extractPageText(doc).focusText).filter((f) => f.id === 'fee').map((f) => f.title);
+    expect(fees).toEqual(['Service fee: $12.40', 'Facility charge: $3.00', 'Order processing fee: $5.95']);
+    expect(runDomRules(doc).map((f) => f.severity)).toEqual(['alert']);
+  });
+
+  it('finds the gym early termination and maintenance fees', () => {
+    const fees = runRules(extractPageText(load('ironhouse-gym.html')).focusText).filter((f) => f.id === 'fee');
+    expect(fees.map((f) => f.title)).toEqual(['Early termination fee: $150', 'Maintenance fee: $49']);
+  });
+
+  it('does not flag the one-time purchase', () => {
+    const doc = load('craftpaper-one-time.html');
+    expect([...runRules(extractPageText(doc).focusText), ...runDomRules(doc)]).toEqual([]);
+  });
+});
+

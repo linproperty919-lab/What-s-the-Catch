@@ -1,6 +1,7 @@
 import { looksLikeCheckout } from '@/lib/detect';
 import { extractPageText } from '@/lib/extract';
-import { runRules } from '@/lib/rules';
+import { runDomRules, runRules } from '@/lib/rules';
+import { mergeFindings } from '@/lib/merge';
 import type { ScanMessage } from './background';
 
 export default defineContentScript({
@@ -14,7 +15,8 @@ export default defineContentScript({
     await new Promise((r) => setTimeout(r, 1500));
 
     const { focusText } = extractPageText(document);
-    const findings = runRules(focusText);
+    // Week 3 adds the AI here, behind the same merge.
+    const findings = mergeFindings([...runRules(focusText), ...runDomRules(document)], []);
     // Week 1: log only. The in-page card arrives in Week 3.
     console.info("[What's the Catch] findings", findings);
     const msg: ScanMessage = { type: 'scan-result', findings };

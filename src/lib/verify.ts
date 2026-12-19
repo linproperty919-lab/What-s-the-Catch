@@ -8,19 +8,21 @@ import { quoteExists } from './text';
  */
 export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
   const out: Finding[] = [];
-  const ok = (q: string) => quoteExists(q, pageText);
+  // A quote must be on the page AND contain words that back up the claim it is attached to.
+  const on = (q: string) => quoteExists(q, pageText);
+  const ok = (q: string, support?: RegExp) => on(q) && (!support || support.test(q));
 
-  if (ai.trial_days > 0 && ok(ai.trial_quote)) {
+  if (ai.trial_days > 0 && ok(ai.trial_quote, SUPPORT.trial)) {
     out.push({ id: 'trial-length', source: 'ai', severity: 'warn', title: `${ai.trial_days}-day trial`, quote: ai.trial_quote });
   }
-  if (ai.intro_price && ok(ai.intro_quote)) {
+  if (ai.intro_price && ok(ai.intro_quote, SUPPORT.price)) {
     out.push({ id: 'intro-price', source: 'ai', severity: 'warn', title: `Intro price ${ai.intro_price}, then the regular rate`, quote: ai.intro_quote });
   }
-  if (ai.renews && ok(ai.renewal_quote)) {
+  if (ai.renews && ok(ai.renewal_quote, SUPPORT.renewal)) {
     const price = ai.renewal_price ? ` at ${ai.renewal_price}` : '';
     out.push({ id: 'auto-renewal', source: 'ai', severity: 'warn', title: `Renews automatically${price}`, quote: ai.renewal_quote });
   }
-  if (ai.cancel_method !== 'unknown' && ai.cancel_method !== 'online' && ok(ai.cancel_quote)) {
+  if (ai.cancel_method !== 'unknown' && ai.cancel_method !== 'online' && ok(ai.cancel_quote, SUPPORT.cancel)) {
     out.push({
       id: 'cancel-method',
       source: 'ai',
@@ -31,13 +33,42 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
   }
   for (const fee of ai.fees.slice(0, 5)) {
     if (isFree(fee.amount)) continue;
-    if (ok(fee.quote)) out.push({ id: 'fee', source: 'ai', severity: 'warn', title: `${fee.name}: ${fee.amount}`, quote: fee.quote });
+    if (ok(fee.quote) && quoteHasAmount(fee.quote, fee.amount)) out.push({ id: 'fee', source: 'ai', severity: 'warn', title: `${fee.name}: ${fee.amount}`, quote: fee.quote });
   }
   for (const flag of ai.red_flags.slice(0, 5)) {
-    if (ok(flag.quote)) out.push({ id: 'red-flag', source: 'ai', severity: 'alert', title: flag.title, quote: flag.quote });
+    if (ok(flag.quote) && sharesWord(flag.title, flag.quote)) out.push({ id: 'red-flag', source: 'ai', severity: 'alert', title: flag.title, quote: flag.quote });
   }
   return out;
 }
+
+const SUPPORT = {
+  trial: /\b(trial|free)\b/i,
+  price: /\d/,
+  renewal: /(renew|recurring|until you (\w+ or )?cancel|unless you cancel|billed|charged?|every (week|month|year))/i,
+  cancel: /cancel/i,
+};
+
+/** The fee's number (e.g. "150" from "$150.00") must appear in its quote. */
+export function quoteHasAmount(quote: string, amount: string): boolean {
+  const digits = amount.match(/\d+(?:[.,]\d+)?/)?.[0];
+  if (!digits) return false;
+  const whole = digits.replace(/[.,]0+$/, '');
+  return quote.includes(digits) || quote.includes(whole);
+}
+
+/**
+ * A red flag's quote must share a meaningful word with its title (by 5-letter stem), so
+ * "Early termination fee" cannot hang off an unrelated sentence about phone support.
+ */
+export function sharesWord(title: string, quote: string): boolean {
+  const q = quote.toLowerCase();
+  return title
+    .toLowerCase()
+    .split(/[^a-z]+/)
+    .filter((w) => w.length >= 4 && !STOP.has(w))
+    .some((w) => q.includes(w.slice(0, 5)));
+}
+const STOP = new Set(['after', 'before', 'with', 'your', 'this', 'that', 'from', 'only', 'will', 'have', 'than', 'each']);
 
 /** "Free", "$0", "$0.00" and empty amounts are not fees worth flagging. */
 export function isFree(amount: string): boolean {
