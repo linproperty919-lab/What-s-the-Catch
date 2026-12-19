@@ -4,5 +4,6 @@
   { "file": "freshbox-meal-kit.html", "note": "Synthetic: intro price then weekly billing", "expected": { "trial_days": 0, "renews": true, "cancel_method": "online" } },
   { "file": "tixly-tickets.html", "note": "Synthetic: one-off with stacked fees, pre-ticked insurance", "expected": { "trial_days": 0, "renews": false, "cancel_method": "unknown" } },
   { "file": "dailyledger-news.html", "note": "Synthetic: intro rate then price jump", "expected": { "trial_days": 0, "renews": true, "cancel_method": "phone" } },
+  { "file": "tunewave-music.html", "note": "Synthetic, modelled on real music/fitness pages: $0 intro, then paid intro then price jump", "expected": { "trial_days": 90, "renews": true, "cancel_method": "online" } },
   { "file": "craftpaper-one-time.html", "note": "Synthetic: negative control", "expected": { "trial_days": 0, "renews": false, "cancel_method": "unknown" } }
 ]

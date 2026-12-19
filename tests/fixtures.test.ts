@@ -40,6 +40,15 @@ describe('fees and pre-ticked boxes on fixtures', () => {
     expect(fees.map((f) => f.title)).toEqual(['Early termination fee: $150', 'Maintenance fee: $49']);
   });
 
+  it.each([
+    ['dailyledger-news.html', 'Intro price $4, then $25'],
+    ['freshbox-meal-kit.html', 'Intro price $29.97, then $59.94'],
+    ['tunewave-music.html', 'Intro price $2.99, then $16.99'],
+  ])('finds the intro price on %s', (file, title) => {
+    const intro = runRules(extractPageText(load(file)).focusText).filter((f) => f.id === 'intro-price');
+    expect(intro.map((f) => f.title)).toEqual([title]);
+  });
+
   it('does not flag the one-time purchase', () => {
     const doc = load('craftpaper-one-time.html');
     expect([...runRules(extractPageText(doc).focusText), ...runDomRules(doc)]).toEqual([]);

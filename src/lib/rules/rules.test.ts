@@ -11,6 +11,9 @@ describe('trialRule', () => {
     ['Enjoy a seven-day free trial.', 7],
     ['Your first month is free.', 30],
     ['Get 3 months free with annual plans.', 90],
+    ['$0 for 3 months, then $12.99 per month after.', 90],
+    ['Try 1 month for $0', 30],
+    ['Start your free 30-day trial', 30],
   ])('reads "%s" as %i days', (text, days) => {
     const [f] = trialRule(text);
     expect(f?.title).toMatch(new RegExp(`^${days}-day`));
@@ -31,12 +34,16 @@ describe('renewalRule', () => {
     'We will charge you every month.',
     'You will be billed $59.94 plus shipping every week until you skip or cancel.',
     'Your plan is a weekly subscription.',
+    '$0 for 3 months, then $12.99 per month after.',
+    'After, Prime is just $14.99 per month.',
+    '$14.99/month after free trial.',
   ])('flags "%s"', (text) => {
     expect(renewalRule(text)).toHaveLength(1);
   });
 
   it('does not flag one-time purchases', () => {
     expect(renewalRule('One-time payment of $49. No subscription.')).toEqual([]);
+    expect(renewalRule('Buy from $1299 or $108.25/mo. for 12 months.')).toEqual([]);
   });
 });
 

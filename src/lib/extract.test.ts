@@ -51,6 +51,15 @@ describe('looksLikeCheckout', () => {
   it('matches trial buttons on any URL', () => {
     expect(looksLikeCheckout('https://example.com/', doc('<button>Start my free trial</button>'))).toBe(true);
   });
+  // Missed by auto-scan in the 2026-12-19 real-site run.
+  it('matches membership and premium plan URLs', () => {
+    expect(looksLikeCheckout('https://www.onepeloton.com/app-membership', doc(''))).toBe(true);
+    expect(looksLikeCheckout('https://www.spotify.com/us/premium/', doc(''))).toBe(true);
+  });
+  it('matches trial buttons that name the length', () => {
+    expect(looksLikeCheckout('https://www.amazon.com/amazonprime', doc('<a role="button">Start your free 30-day trial</a>'))).toBe(true);
+    expect(looksLikeCheckout('https://example.com/', doc('<button>Try 3 months for $0</button>'))).toBe(true);
+  });
   it('ignores ordinary articles', () => {
     expect(looksLikeCheckout('https://news.example/story/123', doc('<p>Hello</p><button>Share</button>'))).toBe(false);
   });
