@@ -20,6 +20,7 @@ const out = resolve(root, flag('--out') ?? `e2e/results/${new Date().toISOString
 const only = flag('--only')?.split(',');
 const AUTO_WAIT_MS = Number(flag('--wait') ?? 6000);
 const AI_WAIT_MS = 60000;
+const CATCH_WORDS = /(renew|trial|cancel|billed|automatically|until you|per month|\/mo\b|a month|fee|commitment|terminat|introductory|first (month|year)|then \$)/i;
 
 const { sites } = JSON.parse(await readFile(resolve(root, flag('--sites') ?? 'e2e/sites.json'), 'utf8'));
 const list = only ? sites.filter((s) => only.includes(s.id)) : sites;
@@ -100,12 +101,22 @@ for (const site of list) {
     // Visible text, kept with the run (not committed) so a review agent can grade the findings.
     const text = await page.evaluate(() => document.body?.innerText ?? '');
     await writeFile(resolve(out, `${site.id}.txt`), text);
+    // Sentences a careful reader would look at. Printed to the log so a reviewer can grade
+    // recall without downloading the artifact.
+    r.terms = [...new Set(text.split(/(?<=[.!?])\s+|\n+/).map((t) => t.trim()))]
+      .filter((t) => t.length > 12 && t.length < 400 && CATCH_WORDS.test(t))
+      .slice(0, 15);
   } catch (e) {
     r.error = String(e).slice(0, 300);
   }
   r.ms = Date.now() - t0;
   r.logs = logs;
   results.push(r);
+  if (args.includes('--verbose')) {
+    console.log(`  title=${JSON.stringify(r.title)} final=${r.finalUrl} chars=${r.textChars}`);
+    for (const i of r.manual?.items ?? []) console.log(`  FOUND ${i.title} | ${i.quote.slice(0, 160)}`);
+    for (const t of r.terms ?? []) console.log(`  PAGE ${t.slice(0, 220)}`);
+  }
   console.log(`${site.id}: http=${r.http ?? '-'} auto=${r.auto?.items.length ?? 'none'} manual=${r.manual?.items.length ?? 'none'}${r.blocked ? ' BLOCKED' : ''}${r.error ? ' ERROR ' + r.error : ''}`);
   await page.close();
 }
