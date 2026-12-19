@@ -13,10 +13,14 @@ Chrome extension (Manifest V3) that flags auto-renewals, hidden fees and dark pa
 - `npm run compile`: TypeScript type check
 - Fixture lab: run `npm run dev`, open the popup, click "Open the fixture lab" to score rules + Gemini Nano
 - `npm run build` / `npm run zip`: production build and store zip
+- `WTC_E2E=1 npx wxt build`: test build with site access pre-granted (headless smoke tests only, never ship it)
 
 ## Layout
-- `src/entrypoints/content.ts`: extract page text, render the in-page card
-- `src/entrypoints/background.ts`: service worker, orchestrates rules + AI
+- `src/entrypoints/content.ts`: runtime-registered; rules first, then Gemini Nano, renders the card
+- `src/entrypoints/onboarding/`: first-run page: optional site access + model download
+- `src/lib/card.ts`: in-page card (shadow DOM, textContent only); `highlight.ts`: "Show me"
+- `src/lib/merge.ts`: one deduped list from rules + AI; `messages.ts`: message types
+- `src/entrypoints/background.ts`: badge, registers auto-scan when site access is granted, runs AI if the page context can't
 - `src/entrypoints/popup/`: history and settings
 - `src/lib/extract.ts`: DOM to clean text chunks
 - `src/lib/rules/`: one file per rule, each with a test

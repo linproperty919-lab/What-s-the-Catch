@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Welcome · What's the Catch</title>
+    <link rel="stylesheet" href="../../assets/ui.css" />
+  </head>
+  <body class="page">
+    <main>
+      <p class="brand">What's the Catch</p>
+      <h1>Know the catch before you click Buy</h1>
+      <p class="lede">
+        On checkout and sign-up pages, What's the Catch points out auto-renewals, free trials that turn
+        into charges, hidden fees and pre-ticked add-ons. It runs entirely on your computer.
+      </p>
+
+      <section class="step">
+        <h2><span class="n">1</span> Check checkout pages automatically</h2>
+        <p>
+          Chrome will warn that the extension can "read and change your data on all websites". It needs
+          that to look at a page as you open it. It only reads pages that look like a checkout, never reads
+          card numbers or passwords, and sends nothing anywhere.
+        </p>
+        <button id="grant" class="primary">Turn on automatic checks</button>
+        <p id="grant-status" class="status"></p>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">2</span> On-device AI</h2>
+        <p>
+          Chrome's built-in Gemini Nano reads the fine print in plain language. Without it you still get
+          rule-based checks.
+        </p>
+        <p>Status: <b id="ai">checking…</b></p>
+        <button id="download" class="primary" hidden>Download the on-device model</button>
+        <progress id="progress" max="1" value="0" hidden></progress>
+        <p id="ai-note" class="status"></p>
+      </section>
+
+      <section class="step">
+        <h2><span class="n">3</span> Try it</h2>
+        <p>
+          Open any free-trial or subscription sign-up page. When something is worth knowing, a small card
+          appears in the corner. You can also click the toolbar icon and choose <b>Scan this page</b>.
+        </p>
+      </section>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

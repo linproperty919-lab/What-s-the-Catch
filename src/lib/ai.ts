@@ -83,3 +83,21 @@ export async function readTerms(base: LMSession, pageText: string, signal?: Abor
   }
   throw lastError;
 }
+
+/**
+ * One-shot analysis for a real page: create a session, read the terms, clean up.
+ * Never starts a model download (that needs a click, done in onboarding).
+ * Gives up after `timeoutMs` so a slow model never leaves the card spinning forever.
+ */
+export async function analyze(pageText: string, timeoutMs = 45_000): Promise<AiTerms | null> {
+  if ((await aiAvailability()) !== 'available') return null;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const base = await createSession();
+  try {
+    return await readTerms(base, pageText, controller.signal);
+  } finally {
+    clearTimeout(timer);
+    base.destroy();
+  }
+}
