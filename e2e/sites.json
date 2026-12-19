@@ -1,0 +1,15 @@
+{
+  "_note": "Public pricing, plan and signup pages only. No accounts, no form submissions (decided 2026-12-19). 'expect' lists the kinds of catch a careful reader should find; mark verified:true once a human or review agent has checked the live page.",
+  "sites": [
+    { "id": "netflix", "category": "streaming", "url": "https://www.netflix.com/signup/planform", "expect": ["renewal", "cancel"], "verified": false },
+    { "id": "spotify", "category": "music", "url": "https://www.spotify.com/us/premium/", "expect": ["trial", "renewal", "intro_price"], "verified": false },
+    { "id": "adobe-cc", "category": "software", "url": "https://www.adobe.com/creativecloud/plans.html", "expect": ["renewal", "cancel_fee"], "verified": false },
+    { "id": "microsoft-365", "category": "software", "url": "https://www.microsoft.com/en-us/microsoft-365/buy/compare-all-microsoft-365-products", "expect": ["trial", "renewal"], "verified": false },
+    { "id": "nordvpn", "category": "vpn", "url": "https://nordvpn.com/pricing/", "expect": ["renewal", "intro_price"], "verified": false },
+    { "id": "nytimes", "category": "news", "url": "https://www.nytimes.com/subscription", "expect": ["intro_price", "renewal"], "verified": false },
+    { "id": "peloton-app", "category": "fitness", "url": "https://www.onepeloton.com/app/membership", "expect": ["trial", "renewal"], "verified": false },
+    { "id": "hellofresh", "category": "meal-kit", "url": "https://www.hellofresh.com/plans", "expect": ["renewal", "intro_price"], "verified": false },
+    { "id": "amazon-prime", "category": "shopping-membership", "url": "https://www.amazon.com/amazonprime", "expect": ["trial", "renewal"], "verified": false },
+    { "id": "apple-macbook-air", "category": "plain-store", "url": "https://www.apple.com/shop/buy-mac/macbook-air", "expect": [], "verified": false }
+  ]
+}

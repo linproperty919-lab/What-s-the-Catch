@@ -12,10 +12,12 @@
     "compile": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "postinstall": "wxt prepare"
+    "postinstall": "wxt prepare",
+    "e2e:real": "node e2e/real-sites.mjs"
   },
   "devDependencies": {
     "happy-dom": "^21.0.4",
+    "playwright": "^1.63.0",
     "typescript": "^5.9.3",
     "vitest": "^5.1.1",
     "wxt": "^0.21.5"
