@@ -1,5 +1,11 @@
-const URL_WORDS =
-  /(checkout|check-out|subscribe|subscription|signup|sign-up|register|trial|billing|payment|cart|order|plans?|pricing|upgrade)/i;
+/** Words in a URL path that suggest a checkout or signup. Shared with the toolbar-icon hint. */
+export const URL_WORD_SOURCE =
+  'checkout|check-out|subscribe|subscription|signup|sign-up|register|trial|billing|payment|cart|order|plans?|pricing|upgrade';
+
+const URL_WORDS = new RegExp(`(${URL_WORD_SOURCE})`, 'i');
+
+/** Selector for card fields. Used only to notice that a payment form exists, never to read it. */
+export const CARD_FIELD_SELECTOR = 'input[autocomplete^="cc-"]';
 
 const BUTTON_WORDS =
   /(start (my |your )?(free )?trial|(proceed to )?check ?out|try (it )?free|subscribe|place (your )?order|complete (purchase|order)|pay now|buy now|join now|continue to payment|start membership)/i;
@@ -12,7 +18,7 @@ export function looksLikeCheckout(url: string, doc: Document): boolean {
   if (URL_WORDS.test(new URL(url).pathname + new URL(url).search)) return true;
 
   // A card field on the page is a strong signal. We only check it exists; we never read it.
-  if (doc.querySelector('input[autocomplete^="cc-"], iframe[src*="stripe"], iframe[name*="card" i]')) {
+  if (doc.querySelector(`${CARD_FIELD_SELECTOR}, iframe[src*="stripe"], iframe[name*="card" i]`)) {
     return true;
   }
 

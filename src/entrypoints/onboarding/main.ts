@@ -1,21 +1,6 @@
 import { aiAvailability, createSession } from '@/lib/ai';
-import { AUTO_SCAN_ORIGINS } from '@/lib/messages';
 
 const $ = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
-
-async function showGrant() {
-  const on = await browser.permissions.contains({ origins: AUTO_SCAN_ORIGINS });
-  $('grant').hidden = on;
-  $('grant-status').textContent = on
-    ? 'Automatic checks are on.'
-    : 'Automatic checks are off. You can still use "Scan this page" from the toolbar.';
-}
-
-$('grant').addEventListener('click', async () => {
-  // Must run inside the click: Chrome only shows the permission prompt for a user gesture.
-  await browser.permissions.request({ origins: AUTO_SCAN_ORIGINS }).catch(() => false);
-  await showGrant();
-});
 
 const NOTES: Record<string, string> = {
   available: 'Ready. Nothing to download.',
@@ -48,5 +33,4 @@ $('download').addEventListener('click', async () => {
   await showAi();
 });
 
-void showGrant();
 void showAi();

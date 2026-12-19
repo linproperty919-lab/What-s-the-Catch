@@ -1,10 +1,13 @@
 import { aiAvailability, analyze } from '@/lib/ai';
-import { AUTO_SCAN_ID, AUTO_SCAN_ORIGINS, type AiReadReply, type Message } from '@/lib/messages';
+import { drawLitIcon, HINT_CSS, HINT_URL_REGEX } from '@/lib/hint';
+import { AUTO_SCAN_ID, type AiReadReply, type Message } from '@/lib/messages';
+import { autoScanMatches } from '@/lib/sites';
 
 export default defineBackground(() => {
   browser.runtime.onInstalled.addListener(({ reason }) => {
     if (reason === 'install') void browser.tabs.create({ url: browser.runtime.getURL('/onboarding.html') });
     void syncAutoScan();
+    void installIconHint();
   });
   browser.runtime.onStartup.addListener(() => void syncAutoScan());
   browser.permissions.onAdded.addListener(() => void syncAutoScan());
@@ -34,21 +37,41 @@ async function readInBackground(text: string): Promise<AiReadReply> {
   }
 }
 
-/** Auto-scan is on exactly when the user has granted site access. */
+/**
+ * Auto-scan runs only on the sites the user opted into (or every site, if they turned that
+ * on in settings). Re-registers whenever the granted origins change.
+ */
 async function syncAutoScan(): Promise<void> {
-  const granted = await browser.permissions.contains({ origins: AUTO_SCAN_ORIGINS });
+  const { origins = [] } = await browser.permissions.getAll();
+  const matches = autoScanMatches(origins);
   const registered = await browser.scripting.getRegisteredContentScripts({ ids: [AUTO_SCAN_ID] });
-  if (granted && registered.length === 0) {
-    await browser.scripting.registerContentScripts([
-      {
-        id: AUTO_SCAN_ID,
-        js: ['/content-scripts/content.js'],
-        matches: AUTO_SCAN_ORIGINS,
-        runAt: 'document_idle',
-        persistAcrossSessions: true,
-      },
-    ]);
-  } else if (!granted && registered.length > 0) {
-    await browser.scripting.unregisterContentScripts({ ids: [AUTO_SCAN_ID] });
+  if (registered.length > 0) await browser.scripting.unregisterContentScripts({ ids: [AUTO_SCAN_ID] });
+  if (matches.length === 0) return;
+  await browser.scripting.registerContentScripts([
+    {
+      id: AUTO_SCAN_ID,
+      js: ['/content-scripts/content.js'],
+      matches,
+      runAt: 'document_idle',
+      persistAcrossSessions: true,
+    },
+  ]);
+}
+
+/** Light up the toolbar icon on likely checkout pages. Needs no site access. */
+async function installIconHint(): Promise<void> {
+  const dc = browser.declarativeContent;
+  if (!dc) return;
+  await new Promise<void>((done) => dc.onPageChanged.removeRules(undefined, () => done()));
+  const conditions = [
+    new dc.PageStateMatcher({ pageUrl: { urlMatches: HINT_URL_REGEX } }),
+    new dc.PageStateMatcher({ css: HINT_CSS }),
+  ];
+  let actions: unknown[];
+  try {
+    actions = [new dc.SetIcon({ imageData: { 16: drawLitIcon(16), 32: drawLitIcon(32) } })];
+  } catch {
+    actions = [new dc.ShowAction()];
   }
+  dc.onPageChanged.addRules([{ id: 'checkout-hint', conditions, actions: actions as never }]);
 }
