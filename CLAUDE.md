@@ -17,10 +17,12 @@ Chrome extension (Manifest V3) that flags auto-renewals, hidden fees and dark pa
 
 ## Layout
 - `src/entrypoints/content.ts`: runtime-registered; rules first, then Gemini Nano, renders the card
-- `src/entrypoints/onboarding/`: first-run page: optional site access + model download
+- `src/entrypoints/onboarding/`: first-run page: how the icon and per-site access work + model download
+- `src/lib/sites.ts`: per-site access ("Always check this site"), all-sites switch, auto-scan match list
+- `src/lib/hint.ts`: `declarativeContent` rule that lights the toolbar icon on likely checkouts (no site access)
 - `src/lib/card.ts`: in-page card (shadow DOM, textContent only); `highlight.ts`: "Show me"
 - `src/lib/merge.ts`: one deduped list from rules + AI; `messages.ts`: message types
-- `src/entrypoints/background.ts`: badge, registers auto-scan when site access is granted, runs AI if the page context can't
+- `src/entrypoints/background.ts`: badge, registers auto-scan for the granted sites, installs the icon hint, runs AI if the page context can't
 - `src/entrypoints/popup/`: history and settings
 - `src/lib/extract.ts`: DOM to clean text chunks
 - `src/lib/rules/`: one file per rule, each with a test
@@ -36,7 +38,7 @@ Chrome extension (Manifest V3) that flags auto-renewals, hidden fees and dark pa
 - No network requests anywhere in v1. No remote code (MV3 forbids it).
 - Every AI finding must quote text that exists on the page; drop findings whose quote is not found.
 - Rules engine must work with AI unavailable. Check `LanguageModel.availability()` and degrade gracefully.
-- Auto-scan: only read pages that pass the cheap URL + DOM checkout pre-filter. Host access is an optional permission requested at onboarding.
+- Auto-scan: only read pages that pass the cheap URL + DOM checkout pre-filter. Host access is optional and requested one site at a time from the popup ("Always check"); the all-sites switch lives only in popup settings, never in onboarding. Install must show no permission warning.
 - Wording in UI says "may" and shows the source quote. Never claim a site is breaking the law.
 
 ## Working conventions

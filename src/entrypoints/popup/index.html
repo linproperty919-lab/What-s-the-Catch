@@ -11,9 +11,21 @@
     <div class="actions">
       <button id="scan" class="primary">Scan this page</button>
     </div>
-    <div class="row"><span>Automatic checks</span><span id="auto">…</span></div>
+    <div class="row" id="site-row" hidden>
+      <span id="site"></span>
+      <button id="site-btn" class="secondary"></button>
+    </div>
     <div class="row"><span>On-device AI</span><span id="ai" class="status">checking…</span></div>
-    <div class="row" id="site-row" hidden><span id="site"></span><button id="unmute" class="secondary" hidden>Check this site again</button></div>
+    <details class="settings">
+      <summary>Settings</summary>
+      <label class="row">
+        <span>
+          Check every site automatically
+          <span class="status block">Chrome will ask to "read and change your data on all websites".</span>
+        </span>
+        <input type="checkbox" id="all-sites" />
+      </label>
+    </details>
     <p class="status"><a id="lab" href="#">Fixture lab</a> · <a id="setup" href="#">Setup</a></p>
     <script type="module" src="./main.ts"></script>
   </body>

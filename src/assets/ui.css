@@ -29,3 +29,7 @@ progress { width: 100%; }
 .popup .row[hidden] { display: none; }
 .popup .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); }
 .popup .actions { display: grid; gap: 8px; margin-top: 10px; }
+.popup .settings { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 2px; }
+.popup .settings summary { cursor: pointer; color: var(--muted); font-size: 13px; }
+.popup .settings .row { border-top: 0; cursor: pointer; }
+.status.block { display: block; font-size: 12px; }

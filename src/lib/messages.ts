@@ -22,6 +22,5 @@ export interface AiReadReply {
 
 export type Message = ScanResultMessage | AiReadMessage;
 
-/** Host permission that turns on auto-scan. Optional: requested during onboarding. */
-export const AUTO_SCAN_ORIGINS = ['<all_urls>'];
+/** Id of the runtime-registered auto-scan content script (see background.ts, sites.ts). */
 export const AUTO_SCAN_ID = 'auto-scan';

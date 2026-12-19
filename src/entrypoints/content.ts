@@ -17,8 +17,8 @@ declare global {
 }
 
 export default defineContentScript({
-  // Registered at runtime by the background, and only after the user grants site access
-  // in onboarding (auto-scan). The popup's "Scan this page" injects it via activeTab.
+  // Registered at runtime by the background for the sites the user chose to always check
+  // (sites.ts). The popup's "Scan this page" injects it via activeTab.
   registration: 'runtime',
   async main() {
     const manual = globalThis.__wtcForce === true;
