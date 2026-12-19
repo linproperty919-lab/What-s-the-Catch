@@ -1,0 +1,29 @@
+name: Real sites (nightly)
+on:
+  schedule:
+    - cron: '0 7 * * *' # 2 AM New York time
+  workflow_dispatch:
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npx wxt build
+        env:
+          WTC_E2E: '1'
+      - run: node e2e/real-sites.mjs --out e2e/results/nightly
+      - run: cat e2e/results/nightly/report.md >> "$GITHUB_STEP_SUMMARY"
+        if: always()
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: real-sites-${{ github.run_number }}
+          path: e2e/results/nightly
+          retention-days: 14
