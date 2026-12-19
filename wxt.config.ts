@@ -7,8 +7,12 @@ export default defineConfig({
     name: "What's the Catch",
     description:
       'Flags auto-renewals, hidden fees and dark patterns on checkout pages. Runs on-device; nothing leaves your browser.',
-    permissions: ['storage', 'alarms'],
-    // Week 3: move content-script host access to optional_host_permissions,
-    // requested during onboarding (see CLAUDE.md "Auto-scan").
+    // activeTab + scripting: "Scan this page" works with no site access at all.
+    permissions: ['storage', 'alarms', 'activeTab', 'scripting'],
+    // Auto-scan needs site access, so it is optional and asked for in onboarding.
+    // WTC_E2E=1 grants it up front for the headless smoke test only.
+    ...(process.env.WTC_E2E
+      ? { host_permissions: ['<all_urls>'] }
+      : { optional_host_permissions: ['<all_urls>'] }),
   },
 });

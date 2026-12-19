@@ -3,16 +3,18 @@
   <head>
     <meta charset="UTF-8" />
     <title>What's the Catch</title>
-    <style>
-      body { font: 14px/1.4 system-ui, sans-serif; width: 280px; margin: 12px; }
-      h1 { font-size: 15px; margin: 0 0 8px; }
-      code { background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }
-    </style>
+    <link rel="stylesheet" href="../../assets/ui.css" />
   </head>
-  <body>
-    <h1>What's the Catch</h1>
-    <p>On-device AI: <code id="ai">checking…</code></p>
-    <p><a id="lab" href="#">Open the fixture lab</a> to test rules and Gemini Nano on saved pages.</p>
+  <body class="popup">
+    <p class="brand">What's the Catch</p>
+    <h1>Check this page's fine print</h1>
+    <div class="actions">
+      <button id="scan" class="primary">Scan this page</button>
+    </div>
+    <div class="row"><span>Automatic checks</span><span id="auto">…</span></div>
+    <div class="row"><span>On-device AI</span><span id="ai" class="status">checking…</span></div>
+    <div class="row" id="site-row" hidden><span id="site"></span><button id="unmute" class="secondary" hidden>Check this site again</button></div>
+    <p class="status"><a id="lab" href="#">Fixture lab</a> · <a id="setup" href="#">Setup</a></p>
     <script type="module" src="./main.ts"></script>
   </body>
 </html>
