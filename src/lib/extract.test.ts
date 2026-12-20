@@ -60,6 +60,20 @@ describe('looksLikeCheckout', () => {
     expect(looksLikeCheckout('https://www.amazon.com/amazonprime', doc('<a role="button">Start your free 30-day trial</a>'))).toBe(true);
     expect(looksLikeCheckout('https://example.com/', doc('<button>Try 3 months for $0</button>'))).toBe(true);
   });
+  it('reads button labels held in aria-labelledby or on plain links', () => {
+    // Amazon-style: an empty submit input labelled by a separate span.
+    expect(
+      looksLikeCheckout(
+        'https://www.amazon.com/amazonprime',
+        doc('<span><input type="submit" aria-labelledby="l1"><span id="l1">Start your free 30-day trial</span></span>'),
+      ),
+    ).toBe(true);
+    expect(looksLikeCheckout('https://example.com/', doc('<input type="submit" aria-label="Start free trial">'))).toBe(true);
+    expect(looksLikeCheckout('https://example.com/', doc('<a href="/x" class="btn">Try it free</a>'))).toBe(true);
+  });
+  it('ignores the Subscribe link in a news site header', () => {
+    expect(looksLikeCheckout('https://news.example/story/123', doc('<a href="/subscribe-offer">Subscribe</a><p>Story</p>'))).toBe(false);
+  });
   it('ignores ordinary articles', () => {
     expect(looksLikeCheckout('https://news.example/story/123', doc('<p>Hello</p><button>Share</button>'))).toBe(false);
   });
