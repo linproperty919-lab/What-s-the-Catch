@@ -82,7 +82,9 @@ $<HTMLInputElement>('all-sites').addEventListener('change', async (e) => {
   await showSite();
 });
 
-const open = (path: '/lab.html' | '/onboarding.html') => () => void browser.tabs.create({ url: browser.runtime.getURL(path) });
+// lab.html exists only in dev builds, so it is missing from WXT's typed path list in store builds.
+const url = browser.runtime.getURL as (path: string) => string;
+const open = (path: '/lab.html' | '/onboarding.html') => () => void browser.tabs.create({ url: url(path) });
 $('lab').addEventListener('click', open('/lab.html'));
 // The fixture lab is a developer tool: only dev builds include it.
 if (import.meta.env.DEV) $('lab-wrap').hidden = false;
