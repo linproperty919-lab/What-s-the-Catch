@@ -14,10 +14,12 @@ Rules agreed on 2026-12-19: public pricing, plan and signup pages only. No accou
 
 ```sh
 WTC_E2E=1 npx wxt build
-# first time only: Chrome opens; go to chrome://extensions, turn on Developer mode,
-# Load unpacked → .output/chrome-mv3, then close Chrome
+# first time only: opens a second, separate Chrome next to your usual one (no need to quit it)
 open -na "Google Chrome" --args --user-data-dir="$HOME/.wtc-chrome-profile"
-# each run
+#   in that window: chrome://extensions → Developer mode → Load unpacked → .output/chrome-mv3
+#   then Setup → "Download the on-device model" (Gemini Nano is per profile; ~22 GB free disk)
+#   wait for "available" (chrome://on-device-internals), then Cmd+Q that window only
+# each run (the test profile's window must be closed)
 node e2e/real-sites.mjs --profile ~/.wtc-chrome-profile
 ```
 
