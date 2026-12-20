@@ -40,8 +40,13 @@ What's the Catch points out terms that may matter to you. It does not give legal
 
 **Images (all in `store/images/`):**
 - Store icon: `public/icon/128.png`
-- Screenshots (1280×800): `screenshot-1-card.png`, `screenshot-2-fees.png`, `screenshot-3-popup.png`, `screenshot-4-onboarding.png`
+- Screenshots (1280×800, upload in this order, 5 is the store maximum): `screenshot-1-card.png`, `screenshot-2-fees.png`, `screenshot-3-popup.png`, `screenshot-4-intro-price.png`, `screenshot-5-setup.png`
 - Small promo tile (440×280): `promo-440x280.png`
+- Marquee promo tile (1400×560, used if the store features the item): `marquee-1400x560.png`
+
+**Additional fields:**
+- Homepage URL: https://github.com/linproperty919-lab/What-s-the-Catch
+- Support URL: https://github.com/linproperty919-lab/What-s-the-Catch/issues
 
 ## Privacy tab
 
