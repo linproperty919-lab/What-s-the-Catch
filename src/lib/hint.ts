@@ -1,4 +1,5 @@
 import { CARD_FIELD_SELECTOR, URL_WORD_SOURCE } from './detect';
+import { AMBER, EYE, HOOK_PATH } from './icon-path';
 
 /**
  * Toolbar-icon hint. Chrome's declarativeContent matches page URLs and CSS for us, so the
@@ -17,17 +18,23 @@ export function hintMatchesUrl(url: string): boolean {
   return new RegExp(HINT_URL_REGEX.replace('(?i)', ''), 'i').test(url);
 }
 
-/** Draw the "lit" toolbar icon: an amber disc with an exclamation mark. */
+/** Draw the "lit" toolbar icon: the amber hook mark (same drawing as public/icon/*.png). */
 export function drawLitIcon(size: number): ImageData {
   const c = new OffscreenCanvas(size, size);
   const g = c.getContext('2d')!;
-  g.fillStyle = '#B45309';
+  g.scale(size / 128, size / 128);
+  g.fillStyle = AMBER;
   g.beginPath();
-  g.arc(size / 2, size / 2, size / 2, 0, Math.PI * 2);
+  g.roundRect(4, 4, 120, 120, 28);
   g.fill();
-  g.fillStyle = '#FFFFFF';
-  const w = Math.max(2, Math.round(size / 7));
-  g.fillRect((size - w) / 2, size * 0.2, w, size * 0.4);
-  g.fillRect((size - w) / 2, size * 0.68, w, w);
+  g.strokeStyle = '#FFFFFF';
+  g.lineCap = 'round';
+  g.lineJoin = 'round';
+  g.lineWidth = 13;
+  g.stroke(new Path2D(HOOK_PATH));
+  g.lineWidth = 7;
+  g.beginPath();
+  g.arc(EYE.x, EYE.y, EYE.r, 0, Math.PI * 2);
+  g.stroke();
   return g.getImageData(0, 0, size, size);
 }

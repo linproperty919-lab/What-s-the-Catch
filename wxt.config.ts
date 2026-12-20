@@ -28,6 +28,10 @@ export default defineConfig({
     // None of these show a warning at install.
     // activeTab + scripting: "Scan this page" works with no site access at all.
     // declarativeContent: the icon lights up on likely checkout pages without reading them.
+    // Grey hook by default; background.ts lights it amber on likely checkout pages.
+    action: {
+      default_icon: { 16: 'icon-idle/16.png', 32: 'icon-idle/32.png', 48: 'icon-idle/48.png', 128: 'icon-idle/128.png' },
+    },
     permissions: ['storage', 'activeTab', 'scripting', 'declarativeContent'],
     // Site access is optional and asked for one site at a time ("Always check this site").
     // The all-sites pattern is only requested from the switch in the popup's settings.
