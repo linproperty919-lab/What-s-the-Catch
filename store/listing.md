@@ -52,7 +52,7 @@ Show shoppers the terms that cost money later (automatic renewals, trial charges
 - `activeTab`: Lets the user scan the current tab by clicking "Scan this page", without granting access to any site in advance.
 - `scripting`: Injects the scanner into the current tab when the user clicks "Scan this page", and registers it on sites the user chose to always check.
 - `declarativeContent`: Turns the toolbar icon amber on pages that look like a checkout (checkout words in the address or a card-number field), so the user knows a scan may help. Chrome does the matching; the extension does not read the page.
-- `storage`: Remembers, on this device only, the sites the user muted with "Don't check this site".
+- `storage`: The extension uses chrome.storage.local to remember one thing: the list of websites where the user clicked "Don't check this site", so the extension stops scanning those sites. This list stays on the user's device. It is never sent anywhere, and the user can undo it from the popup ("Check again").
 - Optional host permissions (`<all_urls>`): Requested only when the user clicks "Always check" for one site (Chrome asks about that site only) or turns on "Check every site automatically" in Settings. Used to scan checkout pages on those sites automatically.
 
 **Remote code:** No, I am not using remote code.
