@@ -8,11 +8,11 @@ Chrome extension (Manifest V3) that flags auto-renewals, hidden fees and dark pa
 - No backend, no database, no analytics in v1
 
 ## Commands
-- `npm run dev`: WXT dev build with hot reload (load `.output/chrome-mv3` unpacked)
+- `npm run dev`: WXT dev build with hot reload (load `.output/chrome-mv3-dev` unpacked); includes the fixture lab
 - `npm test`: Vitest
 - `npm run compile`: TypeScript type check
 - Fixture lab: run `npm run dev`, open the popup, click "Open the fixture lab" to score rules + Gemini Nano
-- `npm run build` / `npm run zip`: production build and store zip
+- `npm run build` / `npm run zip`: store build and zip. Leaves out the fixture lab and `public/fixtures` (see `wxt.config.ts` hooks; `WTC_LAB=1` keeps them)
 - `WTC_E2E=1 npx wxt build`: test build with site access pre-granted (headless smoke tests only, never ship it)
 
 ## Layout

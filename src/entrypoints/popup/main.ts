@@ -84,6 +84,8 @@ $<HTMLInputElement>('all-sites').addEventListener('change', async (e) => {
 
 const open = (path: '/lab.html' | '/onboarding.html') => () => void browser.tabs.create({ url: browser.runtime.getURL(path) });
 $('lab').addEventListener('click', open('/lab.html'));
+// The fixture lab is a developer tool: only dev builds include it.
+if (import.meta.env.DEV) $('lab-wrap').hidden = false;
 $('setup').addEventListener('click', open('/onboarding.html'));
 
 void aiAvailability().then((a) => ($('ai').textContent = a));
