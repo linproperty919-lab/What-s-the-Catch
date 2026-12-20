@@ -41,9 +41,9 @@ describe('fees and pre-ticked boxes on fixtures', () => {
   });
 
   it.each([
-    ['dailyledger-news.html', 'Intro price $4, then $25'],
+    ['dailyledger-news.html', 'Intro price $1 a week, then $25 every 4 weeks'],
     ['freshbox-meal-kit.html', 'Intro price $29.97, then $59.94'],
-    ['tunewave-music.html', 'Intro price $2.99, then $16.99'],
+    ['tunewave-music.html', 'Intro price $2.99/mo, then $16.99/mo'],
   ])('finds the intro price on %s', (file, title) => {
     const intro = runRules(extractPageText(load(file)).focusText).filter((f) => f.id === 'intro-price');
     expect(intro.map((f) => f.title)).toEqual([title]);

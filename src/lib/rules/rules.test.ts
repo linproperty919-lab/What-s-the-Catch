@@ -45,6 +45,17 @@ describe('renewalRule', () => {
     expect(renewalRule('One-time payment of $49. No subscription.')).toEqual([]);
     expect(renewalRule('Buy from $1299 or $108.25/mo. for 12 months.')).toEqual([]);
   });
+
+  // From the 2026-12-20 real-site run (YouTube Premium, Grammarly).
+  it('skips negated renewal wording and quotes the real one', () => {
+    const [f] = renewalRule("Prepaid plan. Doesn't automatically renew.\n1-month trial for $0 • Then $15.99/month • Cancel anytime");
+    expect(f?.quote).toContain('Then $15.99');
+    expect(renewalRule('This pass does not auto-renew.')).toEqual([]);
+  });
+
+  it('does not treat "annual plan" alone as renewal', () => {
+    expect(renewalRule('On an annual plan, you can request an invoice.')).toEqual([]);
+  });
 });
 
 describe('runRules', () => {
