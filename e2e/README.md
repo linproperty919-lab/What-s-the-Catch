@@ -13,7 +13,8 @@ Rules agreed on 2026-12-19: public pricing, plan and signup pages only. No accou
 - **Weekly, on the Mac**: same script in installed Chrome, which is the only browser with Gemini Nano. Branded Chrome ignores `--load-extension`, so load the extension once into a dedicated profile and reuse it:
 
 ```sh
-WTC_E2E=1 npx wxt build
+git pull && npm install   # Playwright is a dev dependency; no browser download needed
+WTC_E2E=1 npx wxt build    # rebuild each time so the run uses the latest rules
 # first time only: opens a second, separate Chrome next to your usual one (no need to quit it)
 open -na "Google Chrome" --args --user-data-dir="$HOME/.wtc-chrome-profile"
 #   in that window: chrome://extensions → Developer mode → Load unpacked → .output/chrome-mv3
