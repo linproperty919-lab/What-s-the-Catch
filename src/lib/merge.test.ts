@@ -46,3 +46,11 @@ describe('mergeFindings', () => {
     expect(merged[0]?.title).toBe('No refunds');
   });
 });
+
+describe('intro price source', () => {
+  it('prefers the rule, which names both prices, over the AI', () => {
+    const rule: Finding = { id: 'intro-price', source: 'rules', severity: 'warn', title: 'Intro price $12 every 4 weeks, then $55.99 every 4 weeks', quote: 'Billed as $12 every 4 weeks for the first year.' };
+    const ai: Finding = { id: 'intro-price', source: 'ai', severity: 'warn', title: 'Intro price $12, then the regular rate', quote: 'Billed as $12 every 4 weeks for the first year.' };
+    expect(mergeFindings([rule], [ai])[0]?.source).toBe('rules');
+  });
+});

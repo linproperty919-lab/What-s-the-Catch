@@ -6,6 +6,9 @@ const SEVERITY_ORDER = { alert: 0, warn: 1, info: 2 } as const;
 /** Findings that should appear at most once per page. */
 const SINGLE = new Set(['trial-length', 'intro-price', 'auto-renewal', 'cancel-method']);
 
+/** Where the rule is more exact: trial length (numbers) and intro price (names both prices). */
+const RULE_FIRST = new Set(['trial-length', 'intro-price']);
+
 /** Red-flag titles that only repeat a single finding we already show. */
 const REPEATS: [RegExp, string][] = [
   [/renew/i, 'auto-renewal'],
@@ -16,7 +19,8 @@ const REPEATS: [RegExp, string][] = [
 
 /**
  * Combine rule and AI findings into one short list for the card.
- * - Trial length: the rule wins (regexes read numbers more reliably than a small model).
+ * - Trial length and intro price: the rule wins (regexes read numbers more reliably, and the
+ *   intro rule names both prices).
  * - Other single findings: the AI wins when present (it adds the price), else the rule.
  * - Fees: one per amount. Red flags: dropped if they repeat a single finding or a quote.
  * - Sorted alert first, capped at `max`.
@@ -28,7 +32,7 @@ export function mergeFindings(rules: Finding[], ai: Finding[], max = 6): Finding
   for (const id of SINGLE) {
     const r = byId(rules, id);
     const a = byId(ai, id);
-    const pick = id === 'trial-length' ? (r ?? a) : (a ?? r);
+    const pick = RULE_FIRST.has(id) ? (r ?? a) : (a ?? r);
     if (pick) out.push(pick);
   }
 

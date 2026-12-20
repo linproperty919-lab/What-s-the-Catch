@@ -15,11 +15,16 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
   if (ai.trial_days > 0 && ok(ai.trial_quote, SUPPORT.trial)) {
     out.push({ id: 'trial-length', source: 'ai', severity: 'warn', title: `${ai.trial_days}-day trial`, quote: ai.trial_quote });
   }
-  if (ai.intro_price && ok(ai.intro_quote, SUPPORT.price)) {
-    out.push({ id: 'intro-price', source: 'ai', severity: 'warn', title: `Intro price ${ai.intro_price}, then the regular rate`, quote: ai.intro_quote });
+  const intro = tidyMoney(ai.intro_price);
+  if (intro && ok(ai.intro_quote, SUPPORT.price) && quoteHasAmount(ai.intro_quote, intro)) {
+    out.push({ id: 'intro-price', source: 'ai', severity: 'warn', title: `Intro price ${intro}, then the regular rate`, quote: ai.intro_quote });
   }
   if (ai.renews && ok(ai.renewal_quote, SUPPORT.renewal)) {
-    const price = ai.renewal_price ? ` at ${ai.renewal_price}` : '';
+    // Only name a price the quote states, and never one the quote ties to an intro period
+    // ("Billed as $12 every 4 weeks for the first year" is the intro price, not the renewal).
+    const renewal = tidyMoney(ai.renewal_price);
+    const showPrice = renewal && quoteHasAmount(ai.renewal_quote, renewal) && !INTRO_WORDS.test(ai.renewal_quote) && renewal !== intro;
+    const price = showPrice ? ` at ${renewal}` : '';
     out.push({ id: 'auto-renewal', source: 'ai', severity: 'warn', title: `Renews automatically${price}`, quote: ai.renewal_quote });
   }
   if (ai.cancel_method !== 'unknown' && ai.cancel_method !== 'online' && ok(ai.cancel_quote, SUPPORT.cancel)) {
@@ -36,9 +41,22 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
     if (ok(fee.quote) && quoteHasAmount(fee.quote, fee.amount)) out.push({ id: 'fee', source: 'ai', severity: 'warn', title: `${fee.name}: ${fee.amount}`, quote: fee.quote });
   }
   for (const flag of ai.red_flags.slice(0, 5)) {
-    if (ok(flag.quote) && sharesWord(flag.title, flag.quote)) out.push({ id: 'red-flag', source: 'ai', severity: 'alert', title: flag.title, quote: flag.quote });
+    if (!ok(flag.quote) || !sharesWord(flag.title, flag.quote)) continue;
+    // "Hard to cancel" hung on a quote that sends you to an online account page overclaims.
+    if (/cancel/i.test(flag.title) && ONLINE_CANCEL.test(flag.quote)) continue;
+    // A small model's red flags are leads, not verdicts: show them as warnings. Alerts are
+    // kept for things the rules or the cancel method pin down (termination fees, phone-only).
+    out.push({ id: 'red-flag', source: 'ai', severity: 'warn', title: flag.title, quote: flag.quote });
   }
   return out;
+}
+
+const INTRO_WORDS = /\b(first (?:\w+ )?(?:month|year|weeks?)|intro(?:ductory)?|promo(?:tional)?|for (?:\d+|one|two|three|six|twelve) (?:months?|years?|weeks?))\b/i;
+const ONLINE_CANCEL = /\b(online|website|visit|account|customer center|settings|log ?in|sign ?in)\b/i;
+
+/** "$ 13.75" → "$13.75". */
+export function tidyMoney(s: string): string {
+  return s.trim().replace(/([$€£])\s+(?=\d)/g, '$1');
 }
 
 const SUPPORT = {

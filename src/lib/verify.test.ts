@@ -80,3 +80,45 @@ describe('parseAiTerms', () => {
     expect(parseAiTerms('{"renews":false,"trial_days":0}')?.fees).toEqual([]);
   });
 });
+
+// From Norman's Mac run on WSJ (2026-12-19), Gemini Nano on a real page.
+describe('WSJ card fixes', () => {
+  const wsj = `Billed as $12 every 4 weeks for the first year. Then $55.99 every 4 weeks.
+$ 13.75 per week for 1 year
+For questions about your subscription or to cancel, please visit your Customer Center or contact Customer Service .
+You will not receive a refund; however your subscription access and/or delivery and accompanying subscriber benefits will continue for the remainder of the current billing period.`;
+  const ai: AiTerms = {
+    ...base,
+    renewal_quote: 'Billed as $12 every 4 weeks for the first year.',
+    renewal_price: '$12',
+    trial_days: 0,
+    trial_quote: '',
+    intro_price: '$ 13.75',
+    intro_quote: 'per week for 1 year',
+    cancel_method: 'online',
+    cancel_quote: '',
+    fees: [],
+    red_flags: [
+      { title: 'Hard Cancellation', quote: 'For questions about your subscription or to cancel, please visit your Customer Center or contact Customer Service .' },
+      { title: 'Non-refundable Charges', quote: 'You will not receive a refund; however your subscription access and/or delivery and accompanying subscriber benefits will continue for the remainder of the current billing period.' },
+    ],
+  };
+  const out = findingsFromAi(ai, wsj);
+
+  it('drops an intro price whose quote does not contain the amount', () => {
+    expect(out.some((f) => f.id === 'intro-price')).toBe(false);
+  });
+  it('does not call an intro price the renewal price', () => {
+    expect(out.find((f) => f.id === 'auto-renewal')?.title).toBe('Renews automatically');
+  });
+  it('drops a "hard to cancel" flag when the quote offers an online way', () => {
+    expect(out.some((f) => /cancel/i.test(f.title))).toBe(false);
+  });
+  it('shows other red flags as warnings, not alerts', () => {
+    expect(out.find((f) => f.id === 'red-flag')?.severity).toBe('warn');
+  });
+  it('tidies "$ 13.75" in titles', () => {
+    const good = findingsFromAi({ ...ai, intro_quote: '$ 13.75 per week for 1 year' }, wsj);
+    expect(good.find((f) => f.id === 'intro-price')?.title).toBe('Intro price $13.75, then the regular rate');
+  });
+});
