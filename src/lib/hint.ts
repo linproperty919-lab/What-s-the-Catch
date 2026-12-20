@@ -24,9 +24,12 @@ export function drawLitIcon(size: number): ImageData {
   const g = c.getContext('2d')!;
   g.scale(size / 128, size / 128);
   g.fillStyle = AMBER;
+  g.strokeStyle = AMBER;
+  g.lineWidth = 10;
   g.beginPath();
-  g.roundRect(4, 4, 120, 120, 28);
+  g.roundRect(8, 8, 112, 112, 26);
   g.fill();
+  g.stroke();
   g.strokeStyle = '#FFFFFF';
   g.lineCap = 'round';
   g.lineJoin = 'round';
