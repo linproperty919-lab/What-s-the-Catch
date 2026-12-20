@@ -72,7 +72,16 @@ for (const site of list) {
     r.http = resp?.status() ?? null;
     r.finalUrl = page.url();
     r.title = await page.title();
-    await page.waitForTimeout(AUTO_WAIT_MS);
+    await page.waitForTimeout(AUTO_WAIT_MS / 2);
+    // Scroll like a reader so lazy-loaded plan cards and fine print render.
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight && y < 12000; y += 800) {
+        window.scrollTo(0, y);
+        await new Promise((r) => setTimeout(r, 150));
+      }
+      window.scrollTo(0, 0);
+    });
+    await page.waitForTimeout(AUTO_WAIT_MS / 2);
     r.textChars = await page.evaluate(() => document.body?.innerText.length ?? 0);
     r.blocked = await page.evaluate(() =>
       /access denied|are you a robot|captcha|unusual traffic|verify you are human|request blocked/i.test(
