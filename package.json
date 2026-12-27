@@ -2,7 +2,7 @@
   "name": "whats-the-catch",
   "description": "Flags auto-renewals, hidden fees and dark patterns on checkout pages, on-device.",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "license": "MIT",
   "scripts": {

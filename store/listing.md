@@ -1,4 +1,4 @@
-# Chrome Web Store listing: What's the Catch 0.1.0
+# Chrome Web Store listing: What's the Catch
 
 Copy each section into the Developer Dashboard. Images are in `store/images/`.
 
@@ -80,4 +80,4 @@ https://github.com/linproperty919-lab/What-s-the-Catch/blob/main/PRIVACY.md
 
 ## Package
 
-Run `npm run zip` and upload `.output/whats-the-catch-0.1.0-chrome.zip`.
+Bump `version` in package.json (the store rejects an upload whose version is not higher than the live one), run `npm run zip`, and upload `.output/whats-the-catch-<version>-chrome.zip` under Package → Upload new package.
