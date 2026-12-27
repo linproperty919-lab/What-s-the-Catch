@@ -34,3 +34,4 @@ progress { width: 100%; }
 .popup .settings .row { border-top: 0; cursor: pointer; }
 .status.block { display: block; font-size: 12px; }
 .popup .row button { white-space: nowrap; flex-shrink: 0; }
+.status.small { font-size: 11px; margin: 8px 0 4px; }

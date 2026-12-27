@@ -36,7 +36,7 @@ PRIVATE BY DESIGN
 NO SCARY PERMISSIONS
 The extension asks for no website access when you install it. Its icon fills in solid amber on pages that look like a checkout; click it, on any page and choose "Scan this page". On sites you use often, choose "Always check" and Chrome asks about that one site only.
 
-What's the Catch points out terms that may matter to you. It does not give legal advice and does not judge whether a site follows the law.
+What's the Catch points out terms that may matter to you. It can miss or misread terms, so always read the full terms before you buy. It does not give legal advice and does not judge whether a site follows the law.
 
 **Images (all in `store/images/`):**
 - Store icon: `public/icon/128.png`

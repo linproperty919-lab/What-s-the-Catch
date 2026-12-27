@@ -1,6 +1,6 @@
 # Privacy policy: What's the Catch
 
-_Effective December 20, 2026_
+_Effective December 27, 2026_
 
 What's the Catch is a Chrome extension that points out auto-renewals, free trials that turn into charges, hidden fees and pre-ticked add-ons on checkout and sign-up pages.
 
@@ -27,6 +27,10 @@ Site access you grant (per site or all sites) is managed by Chrome and can be re
 - It does not collect, sell or share personal information.
 - It does not track browsing history.
 - It does not use or transfer data for advertising, credit decisions or any purpose unrelated to its single purpose.
+
+## Not advice, no guarantee
+
+What's the Catch points out terms that may matter to you, quoting the page. It can miss terms or misread them, prices and terms can change, and it does not give legal, financial or consumer-protection advice or judge whether any site follows the law. Always read the full terms before you buy. The extension is provided "as is", without warranty of any kind, as described in its [MIT license](LICENSE).
 
 ## Changes and contact
 

@@ -25,5 +25,9 @@ jobs:
         if: always()
         with:
           name: real-sites-${{ github.run_number }}
-          path: e2e/results/nightly
+          # Report only: page text and screenshots are copies of third-party pages and this
+          # repo is public, so they stay on the runner.
+          path: |
+            e2e/results/nightly/report.json
+            e2e/results/nightly/report.md
           retention-days: 14
