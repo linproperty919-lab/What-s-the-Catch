@@ -122,3 +122,23 @@ You will not receive a refund; however your subscription access and/or delivery 
     expect(good.find((f) => f.id === 'intro-price')?.title).toBe('Intro price $13.75, then the regular rate');
   });
 });
+
+// Liability guard: the card points out terms; it never judges a site's legality or honesty.
+describe('legal-judgment wording from the model', () => {
+  const page = 'All sales are final. Your plan renews automatically each month.';
+  const flags = (title: string) =>
+    findingsFromAi({ ...base, renews: false, trial_days: 0, cancel_method: 'unknown', fees: [], red_flags: [{ title, quote: 'All sales are final.' }] }, page);
+
+  it.each(['Illegal no-refund policy', 'Final sale scam', 'Sales final: possibly unlawful', 'Deceptive final sale', 'Final sales violate consumer law', 'Fraudulent sales terms'])(
+    'drops "%s"',
+    (title) => expect(flags(title)).toEqual([]),
+  );
+  it('keeps a plain description of the term', () => {
+    expect(flags('All sales are final')).toHaveLength(1);
+  });
+  it('words the cancellation finding as a possibility', () => {
+    expect(findingsFromAi(base, `${page} To cancel, call 1-800-555-0100 during business hours.`).find((f) => f.id === 'cancel-method')?.title).toBe(
+      'You may need to cancel by phone',
+    );
+  });
+});

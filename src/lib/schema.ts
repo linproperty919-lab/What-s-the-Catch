@@ -62,4 +62,5 @@ Rules:
 - intro_price is a temporary discounted price before the regular price, e.g. "$1/week for the first year". Use "" if none.
 - renewal_price is the price charged after any trial or intro offer, with its currency, e.g. "$14.99/month".
 - fees are extra charges beyond the headline price (service, processing, setup, booking, early termination, maintenance fees). Do not list free items or $0 charges. List at most 5.
-- red_flags are terms a careful shopper would want to know: hard cancellation, early termination fees, price increases after an intro period, pre-selected add-ons, non-refundable charges. Ordinary return policies and free shipping are not red flags. List at most 5.`;
+- red_flags are terms a careful shopper would want to know: hard cancellation, early termination fees, price increases after an intro period, pre-selected add-ons, non-refundable charges. Ordinary return policies and free shipping are not red flags. List at most 5.
+- Describe terms neutrally in red_flags titles (e.g. "No refunds"). Never say a site is illegal, a scam, deceptive or breaking any law.`;

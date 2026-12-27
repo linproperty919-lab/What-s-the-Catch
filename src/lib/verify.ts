@@ -32,7 +32,7 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
       id: 'cancel-method',
       source: 'ai',
       severity: 'alert',
-      title: `Cancellation by ${ai.cancel_method.replace('_', ' ')} only`,
+      title: `You may need to cancel ${ai.cancel_method === 'in_person' ? 'in person' : `by ${ai.cancel_method}`}`,
       quote: ai.cancel_quote,
     });
   }
@@ -42,6 +42,9 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
   }
   for (const flag of ai.red_flags.slice(0, 5)) {
     if (!ok(flag.quote) || !sharesWord(flag.title, flag.quote)) continue;
+    // We describe terms; we never call a site illegal, a scam or deceptive (that is a legal
+    // judgment the extension can't make and a liability we won't take on).
+    if (LEGAL_JUDGMENT.test(flag.title)) continue;
     // "Hard to cancel" hung on a quote that sends you to an online account page overclaims.
     if (/cancel/i.test(flag.title) && ONLINE_CANCEL.test(flag.quote)) continue;
     // A small model's red flags are leads, not verdicts: show them as warnings. Alerts are
@@ -50,6 +53,10 @@ export function findingsFromAi(ai: AiTerms, pageText: string): Finding[] {
   }
   return out;
 }
+
+/** Words that turn a description into an accusation. Red flags with these are dropped. */
+export const LEGAL_JUDGMENT =
+  /\b(illegal|unlawful|law|laws|legal|violat\w*|scam\w*|fraud\w*|deceptive|deceiv\w*|mislead\w*|rip-?off|lie|lies|lying|predatory|shady|criminal|steal\w*|theft)\b/i;
 
 const INTRO_WORDS = /\b(first (?:\w+ )?(?:month|year|weeks?)|intro(?:ductory)?|promo(?:tional)?|for (?:\d+|one|two|three|six|twelve) (?:months?|years?|weeks?))\b/i;
 const ONLINE_CANCEL = /\b(online|website|visit|account|customer center|settings|log ?in|sign ?in)\b/i;
